@@ -593,16 +593,71 @@ function openModal(type) {
 
 async function loadModalOptions() {
     try {
-        const [guestsRes, roomsRes] = await Promise.all([apiGet('/api/guests'), apiGet('/api/rooms/status/AVAILABLE')]);
+        // 加载所有房间（与客房管理一致）和全部客户
+        const [guestsRes, roomsRes] = await Promise.all([
+            apiGet('/api/guests'),
+            apiGet('/api/rooms')
+        ]);
+
         if (guestsRes.success) {
             const select = document.getElementById('modal-guest-select');
-            select.innerHTML = guestsRes.data.map(g => `<option value="${g.id}">${g.name} (${g.phone})</option>`).join('');
+            select.innerHTML = '<option value="">请选择客户</option>' +
+                guestsRes.data.map(g => `<option value="${g.id}">${g.name} (${g.phone})</option>`).join('');
         }
+
         if (roomsRes.success) {
             const select = document.getElementById('modal-room-select');
-            select.innerHTML = roomsRes.data.map(r => `<option value="${r.id}">${r.roomNumber} - ${r.roomType} (¥${r.price})</option>`).join('');
+            const rooms = roomsRes.data;
+
+            // 按状态分组
+            const availableRooms = rooms.filter(r => r.status === 'AVAILABLE');
+            const occupiedRooms = rooms.filter(r => r.status === 'OCCUPIED');
+            const cleaningRooms = rooms.filter(r => r.status === 'CLEANING');
+            const maintenanceRooms = rooms.filter(r => r.status === 'MAINTENANCE');
+
+            let html = '<option value="">请选择房间</option>';
+
+            // 空闲房间 - 可选
+            if (availableRooms.length > 0) {
+                html += '<optgroup label="🟢 空闲房间（可预订）">';
+                html += availableRooms.map(r =>
+                    `<option value="${r.id}">${r.roomNumber} - ${r.roomType} (¥${r.price}/晚)</option>`
+                ).join('');
+                html += '</optgroup>';
+            }
+
+            // 已入住 - 禁用但可见
+            if (occupiedRooms.length > 0) {
+                html += '<optgroup label="🔴 已入住（不可选）">';
+                html += occupiedRooms.map(r =>
+                    `<option value="${r.id}" disabled>${r.roomNumber} - ${r.roomType} (¥${r.price}/晚) [${r.guest ? r.guest.name : '已入住'}]</option>`
+                ).join('');
+                html += '</optgroup>';
+            }
+
+            // 清洁中 - 禁用但可见
+            if (cleaningRooms.length > 0) {
+                html += '<optgroup label="🟡 清洁中（不可选）">';
+                html += cleaningRooms.map(r =>
+                    `<option value="${r.id}" disabled>${r.roomNumber} - ${r.roomType} (¥${r.price}/晚) [清洁中]</option>`
+                ).join('');
+                html += '</optgroup>';
+            }
+
+            // 维修中 - 禁用但可见
+            if (maintenanceRooms.length > 0) {
+                html += '<optgroup label="🔵 维修中（不可选）">';
+                html += maintenanceRooms.map(r =>
+                    `<option value="${r.id}" disabled>${r.roomNumber} - ${r.roomType} (¥${r.price}/晚) [维修中]</option>`
+                ).join('');
+                html += '</optgroup>';
+            }
+
+            select.innerHTML = html;
         }
-    } catch (e) {}
+    } catch (e) {
+        console.error('加载选项失败', e);
+    }
 }
 
 function closeModal() {
