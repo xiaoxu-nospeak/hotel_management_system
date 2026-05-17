@@ -19,7 +19,7 @@ public class RoomService {
     private final RoomRepository roomRepository;
 
     public List<Room> findAll() {
-        return roomRepository.findAll();
+        return roomRepository.findAllFromView();
     }
 
     public Room findById(Long id) {

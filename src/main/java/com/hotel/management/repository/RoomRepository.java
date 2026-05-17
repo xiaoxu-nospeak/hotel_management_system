@@ -31,4 +31,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 
     @Query("SELECT COUNT(r) FROM Room r WHERE r.status = 'OCCUPIED'")
     Long countOccupiedRooms();
+
+    @Query(value = "SELECT * FROM v_rooms_sorted", nativeQuery = true)
+    List<Room> findAllFromView();
 }

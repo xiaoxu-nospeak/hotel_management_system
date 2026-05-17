@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -124,5 +125,41 @@ public class ReservationService {
     @Transactional
     public void delete(Long id) {
         reservationRepository.deleteById(id);
+    }
+
+    @Transactional
+    public Reservation update(Long id, ReservationRequest request) {
+        Reservation reservation = findById(id);
+
+        // 如果换了房间
+        if (!reservation.getRoom().getId().equals(request.getRoomId())) {
+            Room newRoom = roomService.findById(request.getRoomId());
+
+            // 如果已入住，处理房间状态
+            if (reservation.getStatus() == ReservationStatus.CHECKED_IN) {
+                reservation.getRoom().setStatus(RoomStatus.AVAILABLE);
+                newRoom.setStatus(RoomStatus.OCCUPIED);
+                roomRepository.save(reservation.getRoom());
+                roomRepository.save(newRoom);
+            }
+
+            reservation.setRoom(newRoom);
+        }
+
+        reservation.setCheckInDate(request.getCheckInDate());
+        reservation.setCheckOutDate(request.getCheckOutDate());
+
+        // 重新计算天数
+        long nights = ChronoUnit.DAYS.between(request.getCheckInDate(), request.getCheckOutDate());
+        reservation.setNights((int) nights);
+
+        // 更新金额
+        if (request.getAmount() != null) {
+            reservation.setAmount(request.getAmount());
+        }
+
+        reservation.setRemark(request.getRemark());
+
+        return reservationRepository.save(reservation);
     }
 }

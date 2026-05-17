@@ -14,7 +14,7 @@
 
     <groupId>com.hotel</groupId>
     <artifactId>hotel-management-system</artifactId>
-    <version>1.0.0</version>
+    <version>2.0.0</version>
     <name>Hotel Management System</name>
     <description>Full-stack hotel management system</description>
 

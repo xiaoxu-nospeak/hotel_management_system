@@ -65,6 +65,20 @@ CREATE TABLE IF NOT EXISTS staff (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 财务流水表
+CREATE TABLE IF NOT EXISTS ledger (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    category VARCHAR(50) NOT NULL COMMENT '收入类别：餐饮/会议/其他',
+    item_name VARCHAR(100) NOT NULL COMMENT '项目名称',
+    amount DECIMAL(10, 2) NOT NULL COMMENT '金额',
+    transaction_date DATE NOT NULL COMMENT '交易日期',
+    description TEXT COMMENT '备注说明',
+    created_by VARCHAR(50) COMMENT '记录人',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='财务流水表';
+
+
 -- 插入示例房间数据
 INSERT INTO rooms (room_number, room_type, floor, price, status, capacity, description) VALUES
 ('1205', '豪华大床房', '12F', 880.00, 'OCCUPIED', 2, '带城市景观， king size床'),
@@ -77,6 +91,21 @@ INSERT INTO rooms (room_number, room_type, floor, price, status, capacity, descr
 ('301', '标准双床房', '3F', 580.00, 'AVAILABLE', 2, '经济型双床房'),
 ('1208', '豪华大床房', '12F', 880.00, 'AVAILABLE', 2, '带城市景观'),
 ('1505', '行政套房', '15F', 1880.00, 'AVAILABLE', 2, '独立客厅');
+INSERT INTO rooms (room_number, room_type, floor, price, status, capacity, description) VALUES
+-- 七楼房间
+('701', '标准双床房', '7F', 580.00, 'AVAILABLE', 2, '标准双床配置，安静城景'),
+('702', '豪华大床房', '7F', 880.00, 'OCCUPIED', 2, '舒适大床，高层城市视野'),
+('703', '行政套房', '7F', 1880.00, 'AVAILABLE', 2, '独立会客区，享行政酒廊权益'),
+('705', '海景房', '7F', 1280.00, 'CLEANING', 2, '侧面海景，带独立小阳台'),
+('706', '豪华大床房', '7F', 880.00, 'AVAILABLE', 2, '安静角落，城市景观大床房'),
+('708', '标准双床房', '7F', 580.00, 'MAINTENANCE', 2, '标准双床，正在升级设施'),
+-- 十楼房间（注意 1001 已存在）
+('1002', '豪华大床房', '10F', 880.00, 'AVAILABLE', 2, '带城市景观，king size床'),
+('1003', '海景房', '10F', 1280.00, 'OCCUPIED', 2, '正海景，180度视野，独立阳台'),
+('1005', '行政套房', '10F', 1880.00, 'AVAILABLE', 2, '独立客厅，景观浴室，行政酒廊权益'),
+('1006', '标准双床房', '10F', 580.00, 'OCCUPIED', 2, '标准双床，适合家庭入住'),
+('1008', '总统套房', '10F', 3880.00, 'AVAILABLE', 4, '全景落地窗，独立餐厅，顶级配置'),
+('1010', '海景房', '10F', 1280.00, 'CLEANING', 2, '高层海景双床房，视野无遮挡');
 
 -- 插入示例客户数据
 INSERT INTO guests (name, phone, email, id_card, member_level, total_visits, total_spent) VALUES
@@ -99,3 +128,58 @@ INSERT INTO staff (username, password, name, role, department, phone, email, sta
 ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EO', '陈经理', 'MANAGER', '前厅部', '138-0000-0001', 'chen@hotel.com', 'ACTIVE'),
 ('staff001', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EO', '林主管', 'SUPERVISOR', '客房部', '138-0000-0002', 'lin@hotel.com', 'ACTIVE'),
 ('staff002', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EO', '小张', 'RECEPTIONIST', '前厅部', '138-0000-0003', 'zhang@hotel.com', 'ACTIVE');
+
+-- 插入示例自定义收入数据
+INSERT INTO ledger (category, item_name, amount, transaction_date, description, created_by) VALUES
+('餐饮收入', '中餐厅午市', 2580.00, '2026-05-09', '团队用餐12人', '陈经理'),
+('餐饮收入', '西餐厅晚市', 1860.00, '2026-05-09', '散客用餐', '陈经理'),
+('会议/宴会', '多功能厅A半天', 3200.00, '2026-05-09', '企业培训会议', '林主管'),
+('其他服务', 'SPA按摩服务', 680.00, '2026-05-09', '客人消费', '小张'),
+('餐饮收入', '大堂吧饮品', 420.00, '2026-05-09', '下午茶', '陈经理'),
+('会议/宴会', '婚宴定金', 5000.00, '2026-05-10', '5月20日婚宴预订', '林主管'),
+('其他服务', '洗衣服务', 180.00, '2026-05-10', '客人洗衣', '小张'),
+('餐饮收入', '中餐厅晚市', 3200.00, '2026-05-10', '商务宴请', '陈经理');
+
+
+-- 财务流水表
+CREATE TABLE IF NOT EXISTS ledger (
+                                      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                      category VARCHAR(50) NOT NULL COMMENT '收入类别：餐饮/会议/其他',
+    item_name VARCHAR(100) NOT NULL COMMENT '项目名称',
+    amount DECIMAL(10, 2) NOT NULL COMMENT '金额',
+    transaction_date DATE NOT NULL COMMENT '交易日期',
+    description TEXT COMMENT '备注说明',
+    created_by VARCHAR(50) COMMENT '记录人',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='财务流水表';
+
+-- 插入示例自定义收入数据
+INSERT INTO ledger (category, item_name, amount, transaction_date, description, created_by) VALUES
+('餐饮收入', '中餐厅午市', 2580.00, '2026-05-09', '团队用餐12人', '陈经理'),
+('餐饮收入', '西餐厅晚市', 1860.00, '2026-05-09', '散客用餐', '陈经理'),
+('会议/宴会', '多功能厅A半天', 3200.00, '2026-05-09', '企业培训会议', '林主管'),
+('其他服务', 'SPA按摩服务', 680.00, '2026-05-09', '客人消费', '小张'),
+('餐饮收入', '大堂吧饮品', 420.00, '2026-05-09', '下午茶', '陈经理'),
+('会议/宴会', '婚宴定金', 5000.00, '2026-05-10', '5月20日婚宴预订', '林主管'),
+('其他服务', '洗衣服务', 180.00, '2026-05-10', '客人洗衣', '小张'),
+('餐饮收入', '中餐厅晚市', 3200.00, '2026-05-10', '商务宴请', '陈经理');
+
+
+-- 创建排序后的房间视图，用于解决酒店管理系统中客房管理排序的逻辑问题
+CREATE OR REPLACE VIEW v_rooms_sorted AS
+SELECT
+    id,
+    room_number,
+    room_type,
+    floor,
+    price,
+    status,
+    capacity,
+    description,
+    created_at,
+    updated_at
+FROM rooms
+ORDER BY
+    CAST(SUBSTRING(floor, 1, LENGTH(floor)-1) AS UNSIGNED) ASC,
+    CAST(room_number AS UNSIGNED) ASC;

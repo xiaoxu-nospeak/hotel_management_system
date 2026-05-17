@@ -36,6 +36,14 @@ let guestsCache = [];
 let reservationsCache = [];
 let currentRoomFilter = 'ALL';
 
+// 获取本地日期字符串（YYYY-MM-DD），不受 UTC 影响
+function getLocalDateString(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 // 初始化
 document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('current-date').textContent = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -321,20 +329,22 @@ function renderReservations(reservations) {
     const tbody = document.getElementById('reservations-table');
     tbody.innerHTML = reservations.map(r => {
         const status = bookingStatusMap[r.status] || { label: r.status, class: 'bg-gray-100 text-gray-700' };
-        let actions = '';
+
+        // 操作按钮
+        let actionButtons = '';
         if (r.status === 'CONFIRMED' || r.status === 'PENDING') {
-            actions += `<button onclick="checkInReservation(${r.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="入住"><i class="fas fa-sign-in-alt"></i></button>`;
+            actionButtons += `<button onclick="event.stopPropagation(); checkInReservation(${r.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="办理入住"><i class="fas fa-sign-in-alt"></i></button>`;
         }
         if (r.status === 'CHECKED_IN') {
-            actions += `<button onclick="checkOutReservation(${r.id})" class="text-green-600 hover:text-green-800 mr-2" title="退房"><i class="fas fa-sign-out-alt"></i></button>`;
+            actionButtons += `<button onclick="event.stopPropagation(); checkOutReservation(${r.id})" class="text-green-600 hover:text-green-800 mr-2" title="办理退房"><i class="fas fa-sign-out-alt"></i></button>`;
         }
         if (r.status !== 'CHECKED_OUT' && r.status !== 'CANCELLED') {
-            actions += `<button onclick="cancelReservation(${r.id})" class="text-red-600 hover:text-red-800 mr-2" title="取消"><i class="fas fa-times-circle"></i></button>`;
+            actionButtons += `<button onclick="event.stopPropagation(); cancelReservation(${r.id})" class="text-orange-600 hover:text-orange-800 mr-2" title="取消预订"><i class="fas fa-times-circle"></i></button>`;
         }
-        actions += `<button onclick="deleteReservation(${r.id})" class="text-gray-400 hover:text-gray-600" title="删除"><i class="fas fa-trash"></i></button>`;
+        actionButtons += `<button onclick="event.stopPropagation(); deleteReservation(${r.id})" class="text-red-600 hover:text-red-800" title="删除"><i class="fas fa-trash"></i></button>`;
 
         return `
-            <tr class="table-row">
+            <tr class="table-row cursor-pointer hover:bg-blue-50/50 transition-all" onclick="openReservationDetailModal(${r.id})">
                 <td class="px-6 py-4 text-sm font-medium text-gray-800">${r.bookingNo}</td>
                 <td class="px-6 py-4 text-sm text-gray-600">${r.guest.name}</td>
                 <td class="px-6 py-4 text-sm text-gray-600">${r.room.roomNumber}</td>
@@ -342,11 +352,157 @@ function renderReservations(reservations) {
                 <td class="px-6 py-4 text-sm text-gray-600">${r.checkOutDate}</td>
                 <td class="px-6 py-4 text-sm font-semibold text-gray-800">¥${r.amount.toLocaleString()}</td>
                 <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-xs font-medium ${status.class}">${status.label}</span></td>
-                <td class="px-6 py-4">${actions}</td>
+                <td class="px-6 py-4" onclick="event.stopPropagation()">${actionButtons}</td>
             </tr>
         `;
     }).join('');
 }
+
+async function openReservationDetailModal(id) {
+    try {
+        const res = await apiGet(`/api/reservations/${id}`);
+        if (!res.success) return;
+
+        const r = res.data;
+        const overlay = document.getElementById('modal-overlay');
+        const content = document.getElementById('modal-content');
+        const title = document.getElementById('modal-title');
+        const body = document.getElementById('modal-body');
+
+        overlay.classList.remove('hidden');
+        setTimeout(() => {
+            content.classList.remove('scale-95', 'opacity-0');
+            content.classList.add('scale-100', 'opacity-100');
+        }, 10);
+
+        title.textContent = '预订详情 / 修改';
+
+        const status = bookingStatusMap[r.status] || { label: r.status, class: 'bg-gray-100 text-gray-700' };
+
+        body.innerHTML = `
+            <form id="reservation-edit-form" onsubmit="submitReservationEdit(event, ${r.id})" class="space-y-4">
+                <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">预订号</span>
+                        <span class="text-sm font-bold text-gray-800">${r.bookingNo}</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="text-sm text-gray-500">当前状态</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-medium ${status.class}">${status.label}</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">客户</label>
+                    <input type="text" value="${r.guest.name} (${r.guest.phone})" readonly 
+                        class="w-full px-4 py-2 rounded-xl border border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">房间</label>
+                    <select name="roomId" id="edit-room-select" 
+                        class="w-full px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary">
+                        <option value="${r.room.id}">${r.room.roomNumber} - ${r.room.roomType} (当前)</option>
+                    </select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">入住日期</label>
+                        <input type="date" name="checkInDate" required value="${r.checkInDate}" 
+                            class="w-full px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">退房日期</label>
+                        <input type="date" name="checkOutDate" required value="${r.checkOutDate}" 
+                            class="w-full px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">金额</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-400">¥</span>
+                        <input type="number" name="amount" required min="0.01" step="0.01" value="${r.amount}" 
+                            class="w-full pl-8 pr-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                    <textarea name="remark" rows="2" 
+                        class="w-full px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary resize-none">${r.remark || ''}</textarea>
+                </div>
+                
+                <div class="flex space-x-3 pt-2">
+                    <button type="button" onclick="closeModal()" 
+                        class="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-all">
+                        取消
+                    </button>
+                    <button type="submit" 
+                        class="flex-1 btn-gradient text-white py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all">
+                        保存修改
+                    </button>
+                </div>
+            </form>
+        `;
+
+        // 加载可用房间列表
+        loadEditRoomOptions(r.room.id);
+
+    } catch (e) {
+        console.error('加载预订详情失败', e);
+        showToast('加载失败', 'error');
+    }
+}
+
+async function loadEditRoomOptions(currentRoomId) {
+    try {
+        const res = await apiGet('/api/rooms');
+        if (!res.success) return;
+
+        const select = document.getElementById('edit-room-select');
+        const rooms = res.data.filter(r =>
+            r.status === 'AVAILABLE' || r.id === currentRoomId
+        );
+
+        select.innerHTML = rooms.map(r => {
+            const selected = r.id === currentRoomId ? 'selected' : '';
+            const statusLabel = r.status === 'AVAILABLE' ? '' : `[${statusMap[r.status]?.label || r.status}]`;
+            return `<option value="${r.id}" ${selected}>${r.roomNumber} - ${r.roomType} ¥${r.price}/晚 ${statusLabel}</option>`;
+        }).join('');
+
+    } catch (e) {
+        console.error('加载房间选项失败', e);
+    }
+}
+
+async function submitReservationEdit(event, id) {
+    event.preventDefault();
+    const form = event.target;
+
+    const data = {
+        guestId: null,
+        roomId: parseInt(form.roomId.value),
+        checkInDate: form.checkInDate.value,
+        checkOutDate: form.checkOutDate.value,
+        amount: parseFloat(form.amount.value),
+        remark: form.remark.value
+    };
+
+    try {
+        const res = await apiPut(`/api/reservations/${id}`, data);
+        if (res.success) {
+            showToast('预订信息已更新', 'success');
+            closeModal();
+            loadReservations();
+            loadDashboardData();
+        }
+    } catch (e) {
+        console.error('更新失败', e);
+    }
+}
+
 
 async function checkInReservation(id) {
     try {
@@ -770,8 +926,8 @@ function animateNumber(elementId, target, prefix = '') {
             current = target;
             clearInterval(timer);
         }
-        const display = prefix === '¥' ? prefix + Math.floor(current).toLocaleString() : Math.floor(current).toLocaleString() + prefix;
-        el.textContent = display;
+        const numStr = Math.floor(current).toLocaleString();
+        el.textContent = prefix ? prefix + numStr : numStr;
     }, 25);
 }
 
@@ -974,6 +1130,259 @@ async function openGuestDetailModal(guestId) {
         `;
     } catch (e) {
         console.error('加载客户详情失败', e);
+    }
+}
+
+// ==================== 财务统计页面 - 独立模块 ====================
+// 加载财务页面所有数据
+async function loadFinanceData() {
+    try {
+        // 获取本地日期
+        const todayStr = getLocalDateString();
+        const currentMonth = todayStr.substring(0, 7); // "2026-05"
+
+        console.log('本月:', currentMonth);
+
+        // 1. 加载客房收入（本月）
+        const roomRes = await apiGet('/api/reservations');
+        let roomRevenueToday = 0;
+        let roomRevenueMonth = 0;
+
+        if (roomRes.success) {
+            // 今日客房收入
+            roomRevenueToday = roomRes.data
+                .filter(r => r.status === 'CHECKED_IN' || r.status === 'CHECKED_OUT')
+                .filter(r => r.checkInDate === todayStr)
+                .reduce((sum, r) => sum + (r.amount || 0), 0);
+
+            // 【本月】客房收入 - 用于收入构成
+            roomRevenueMonth = roomRes.data
+                .filter(r => r.status === 'CHECKED_IN' || r.status === 'CHECKED_OUT')
+                .filter(r => r.checkInDate && r.checkInDate.startsWith(currentMonth))
+                .reduce((sum, r) => sum + (r.amount || 0), 0);
+        }
+
+        // 2. 加载其他收入（本月）
+        const ledgerRes = await apiGet('/api/ledger');
+        let otherRevenueToday = 0;
+        let otherRevenueMonth = 0;
+        let ledgerList = [];
+
+        if (ledgerRes.success) {
+            ledgerList = ledgerRes.data;
+
+            // 今日其他收入
+            otherRevenueToday = ledgerList
+                .filter(l => l.transactionDate === todayStr)
+                .reduce((sum, l) => sum + (l.amount || 0), 0);
+
+            // 【本月】其他收入 - 用于收入构成
+            otherRevenueMonth = ledgerList
+                .filter(l => l.transactionDate && l.transactionDate.startsWith(currentMonth))
+                .reduce((sum, l) => sum + (l.amount || 0), 0);
+        }
+
+        // 3. 更新概览卡片（今日数据）
+        animateNumber('finance-room-revenue', roomRevenueToday, '');
+        animateNumber('finance-other-revenue', otherRevenueToday, '');
+        animateNumber('finance-total-revenue', roomRevenueToday + otherRevenueToday, '');
+
+        // 4. 【关键修改】收入构成改为本月数据
+        const totalMonth = roomRevenueMonth + otherRevenueMonth;
+        if (totalMonth > 0) {
+            // 计算本月各类别收入
+            const categories = { '餐饮收入': 0, '会议/宴会': 0, '其他服务': 0 };
+            ledgerList.forEach(l => {
+                // 只统计本月的记录
+                if (l.transactionDate && l.transactionDate.startsWith(currentMonth)) {
+                    if (categories[l.category] !== undefined) {
+                        categories[l.category] += (l.amount || 0);
+                    } else {
+                        categories['其他服务'] += (l.amount || 0);
+                    }
+                }
+            });
+
+            // 更新进度条（基于本月总收入）
+            updateFinanceBar('room', roomRevenueMonth, totalMonth);
+            updateFinanceBar('food', categories['餐饮收入'], totalMonth);
+            updateFinanceBar('meeting', categories['会议/宴会'], totalMonth);
+            updateFinanceBar('other', categories['其他服务'], totalMonth);
+        } else {
+            // 无数据时归零
+            updateFinanceBar('room', 0, 1);
+            updateFinanceBar('food', 0, 1);
+            updateFinanceBar('meeting', 0, 1);
+            updateFinanceBar('other', 0, 1);
+        }
+
+        // 5. 渲染流水（显示本月记录）
+        const monthLedgerList = ledgerList.filter(l =>
+            l.transactionDate && l.transactionDate.startsWith(currentMonth)
+        );
+        renderLedgerList(monthLedgerList);
+
+        // 6. 月度对比
+        animateNumber('month-room', roomRevenueMonth, '');
+        animateNumber('month-other', otherRevenueMonth, '');
+        animateNumber('month-total', roomRevenueMonth + otherRevenueMonth, '');
+
+    } catch (e) {
+        console.error('加载财务数据失败', e);
+    }
+}
+
+function updateFinanceBar(id, value, total, label) {
+    const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+    const pctEl = document.getElementById('pct-' + id);
+    const barEl = document.getElementById('bar-' + id);
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (barEl) barEl.style.width = pct + '%';
+}
+
+function renderLedgerList(list) {
+    const container = document.getElementById('ledger-list');
+    if (!container) return;
+
+    if (list.length === 0) {
+        container.innerHTML = '<p class="text-center text-gray-400 py-8">暂无记录，点击"添加收入"录入</p>';
+        return;
+    }
+
+    const categoryColors = {
+        '餐饮收入': 'text-amber-600 bg-amber-50 border-amber-200',
+        '会议/宴会': 'text-purple-600 bg-purple-50 border-purple-200',
+        '其他服务': 'text-green-600 bg-green-50 border-green-200'
+    };
+
+    container.innerHTML = list.map(item => {
+        const colorClass = categoryColors[item.category] || 'text-gray-600 bg-gray-50 border-gray-200';
+        return `
+            <div class="flex items-center justify-between p-3 mb-2 bg-white/60 rounded-xl hover:bg-white/80 transition-all border border-transparent hover:border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2 py-1 rounded-lg text-xs font-medium border ${colorClass}">${item.category}</span>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800">${item.itemName}</p>
+                        <p class="text-xs text-gray-400">${item.transactionDate} · ${item.createdBy || '系统'}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-bold text-gray-800">¥${item.amount.toLocaleString()}</p>
+                    <button onclick="event.stopPropagation(); deleteLedgerItem(${item.id})" class="text-xs text-red-400 hover:text-red-600 mt-1">删除</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function deleteLedgerItem(id) {
+    if (!confirm('确定删除这条收入记录吗？')) return;
+    try {
+        const res = await apiDelete(`/api/ledger/${id}`);
+        if (res.success) {
+            showToast('记录已删除', 'success');
+            loadFinanceData();
+            loadDashboardData();
+        }
+    } catch (e) {
+        console.error('删除失败', e);
+    }
+}
+
+// ==================== 财务专用模态框（与预订管理完全独立）====================
+
+function openFinanceModal() {
+    const overlay = document.getElementById('modal-overlay');
+    const content = document.getElementById('modal-content');
+    const title = document.getElementById('modal-title');
+    const body = document.getElementById('modal-body');
+
+    overlay.classList.remove('hidden');
+    setTimeout(() => {
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+    }, 10);
+
+    title.textContent = '录入收入';
+    body.innerHTML = `
+        <form id="finance-form" onsubmit="submitFinanceLedger(event)" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">收入类别 <span class="text-red-500">*</span></label>
+                <select name="category" required 
+                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all bg-white">
+                    <option value="">请选择类别</option>
+                    <option value="餐饮收入">🍽️ 餐饮收入</option>
+                    <option value="会议/宴会">🤝 会议/宴会</option>
+                    <option value="其他服务">💼 其他服务</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">项目名称 <span class="text-red-500">*</span></label>
+                <input type="text" name="itemName" required 
+                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all" 
+                    placeholder="例如：中餐厅午市、SPA服务等">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">金额 <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <span class="absolute left-3 top-2.5 text-gray-400">¥</span>
+                    <input type="number" name="amount" required min="0.01" step="0.01" 
+                        class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all" 
+                        placeholder="0.00">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">交易日期 <span class="text-red-500">*</span></label>
+                <input type="date" name="transactionDate" required 
+                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                <textarea name="description" rows="2" 
+                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all resize-none" 
+                    placeholder="可选填：客户名称、团队人数等"></textarea>
+            </div>
+            <div class="flex space-x-3 pt-2">
+                <button type="button" onclick="closeModal()" 
+                    class="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-all">
+                    取消
+                </button>
+                <button type="submit" 
+                    class="flex-1 btn-gradient text-white py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all">
+                    确认录入
+                </button>
+            </div>
+        </form>
+    `;
+
+    // 默认今天
+    const todayInput = body.querySelector('[name="transactionDate"]');
+    if (todayInput) todayInput.valueAsDate = new Date();
+}
+
+async function submitFinanceLedger(event) {
+    event.preventDefault();
+    const form = event.target;
+
+    const data = {
+        category: form.category.value,
+        itemName: form.itemName.value,
+        amount: parseFloat(form.amount.value),
+        transactionDate: form.transactionDate.value,
+        description: form.description.value,
+        createdBy: '管理员'
+    };
+
+    try {
+        const res = await apiPost('/api/ledger', data);
+        if (res.success) {
+            showToast('收入记录已录入', 'success');
+            closeModal();
+            loadFinanceData();
+            loadDashboardData();
+        }
+    } catch (e) {
+        console.error('录入失败', e);
     }
 }
 

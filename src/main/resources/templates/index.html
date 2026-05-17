@@ -208,7 +208,7 @@
                     <div class="flex justify-between items-start">
                         <div>
                             <p class="text-gray-500 text-sm font-medium mb-1">今日营收</p>
-                            <h3 class="text-3xl font-bold text-gray-800">¥<span id="stat-revenue">0</span></h3>
+                            <h3 class="text-3xl font-bold text-gray-800"><span id="stat-revenue">0</span></h3>
                             <p class="text-green-500 text-xs mt-2 flex items-center"><i class="fas fa-arrow-up mr-1"></i> 实时统计</p>
                         </div>
                         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center"><i class="fas fa-yen-sign text-amber-600 text-xl"></i></div>
@@ -396,42 +396,144 @@
             <div class="flex justify-between items-center mb-8">
                 <div>
                     <h2 class="text-3xl font-bold text-gray-800">财务统计</h2>
-                    <p class="text-gray-500 mt-1">营收分析与财务报表</p>
+                    <p class="text-gray-500 mt-1">客房收入自动同步预订系统 · 其他收入手动录入</p>
                 </div>
                 <div class="flex space-x-3">
-                    <button class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-medium hover:border-secondary transition-all"><i class="fas fa-calendar mr-2"></i>本月</button>
-                    <button class="btn-gradient text-white px-6 py-2 rounded-xl text-sm font-medium shadow-lg"><i class="fas fa-file-export mr-2"></i>导出报表</button>
+                    <!-- 【独立按钮】财务专用添加收入，与预订管理完全分开 -->
+                    <button onclick="openFinanceModal()"
+                            class="btn-gradient text-white px-6 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2 shadow-lg hover:shadow-xl transition-all">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>添加收入</span>
+                    </button>
+                    <button onclick="loadFinanceData()"
+                            class="px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm font-medium hover:border-secondary hover:bg-gray-50 transition-all">
+                        <i class="fas fa-sync-alt mr-2"></i>刷新
+                    </button>
                 </div>
             </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
-                    <h3 class="text-lg font-bold text-gray-800 mb-4">收入构成</h3>
-                    <div class="space-y-4">
-                        <div><div class="flex justify-between mb-2"><span class="text-sm text-gray-600">客房收入</span><span class="text-sm font-semibold text-gray-800">68%</span></div><div class="h-2 bg-gray-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full" style="width: 68%"></div></div></div>
-                        <div><div class="flex justify-between mb-2"><span class="text-sm text-gray-600">餐饮收入</span><span class="text-sm font-semibold text-gray-800">18%</span></div><div class="h-2 bg-gray-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-secondary to-amber-500 rounded-full" style="width: 18%"></div></div></div>
-                        <div><div class="flex justify-between mb-2"><span class="text-sm text-gray-600">会议/宴会</span><span class="text-sm font-semibold text-gray-800">10%</span></div><div class="h-2 bg-gray-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full" style="width: 10%"></div></div></div>
-                        <div><div class="flex justify-between mb-2"><span class="text-sm text-gray-600">其他服务</span><span class="text-sm font-semibold text-gray-800">4%</span></div><div class="h-2 bg-gray-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-green-400 to-green-600 rounded-full" style="width: 4%"></div></div></div>
+
+            <!-- 收入概览卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="stat-card rounded-2xl p-6 card-hover border border-white/50 shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm font-medium mb-1">今日客房收入</p>
+                            <h3 class="text-3xl font-bold text-blue-600">¥<span id="finance-room-revenue">0</span></h3>
+                            <p class="text-xs text-blue-400 mt-2"><i class="fas fa-link mr-1"></i>自动同步预订系统</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+                            <i class="fas fa-bed text-blue-600 text-xl"></i>
+                        </div>
                     </div>
                 </div>
+
+                <div class="stat-card rounded-2xl p-6 card-hover border border-white/50 shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm font-medium mb-1">今日其他收入</p>
+                            <h3 class="text-3xl font-bold text-secondary">¥<span id="finance-other-revenue">0</span></h3>
+                            <p class="text-xs text-amber-400 mt-2"><i class="fas fa-hand-pointer mr-1"></i>手动录入 ledger 表</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center">
+                            <i class="fas fa-utensils text-amber-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card rounded-2xl p-6 card-hover border border-white/50 shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm font-medium mb-1">今日总收入</p>
+                            <h3 class="text-3xl font-bold text-green-600">¥<span id="finance-total-revenue">0</span></h3>
+                            <p class="text-xs text-green-400 mt-2"><i class="fas fa-calculator mr-1"></i>客房 + 其他收入合计</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+                            <i class="fas fa-chart-line text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 收入构成与流水明细 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- 收入构成 -->
                 <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
-                    <h3 class="text-lg font-bold text-gray-800 mb-4">月度对比</h3>
-                    <div class="space-y-6">
-                        <div class="flex items-center justify-between p-4 bg-white/60 rounded-xl">
-                            <div><p class="text-sm text-gray-500">本月总收入</p><p class="text-2xl font-bold text-gray-800">¥1,286,500</p></div>
-                            <div class="text-right"><p class="text-green-500 text-sm font-medium flex items-center"><i class="fas fa-arrow-up mr-1"></i> 15.3%</p><p class="text-xs text-gray-400">较上月</p></div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">本月收入构成</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm text-gray-600 flex items-center"><i class="fas fa-bed text-blue-500 mr-2"></i>客房收入</span>
+                                <span class="text-sm font-semibold text-gray-800" id="pct-room">0%</span>
+                            </div>
+                            <div class="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full transition-all duration-700" id="bar-room" style="width: 0%"></div>
+                            </div>
                         </div>
-                        <div class="flex items-center justify-between p-4 bg-white/60 rounded-xl">
-                            <div><p class="text-sm text-gray-500">平均房价</p><p class="text-2xl font-bold text-gray-800">¥856</p></div>
-                            <div class="text-right"><p class="text-green-500 text-sm font-medium flex items-center"><i class="fas fa-arrow-up mr-1"></i> 5.2%</p><p class="text-xs text-gray-400">较上月</p></div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm text-gray-600 flex items-center"><i class="fas fa-utensils text-amber-500 mr-2"></i>餐饮收入</span>
+                                <span class="text-sm font-semibold text-gray-800" id="pct-food">0%</span>
+                            </div>
+                            <div class="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-400 to-secondary rounded-full transition-all duration-700" id="bar-food" style="width: 0%"></div>
+                            </div>
                         </div>
-                        <div class="flex items-center justify-between p-4 bg-white/60 rounded-xl">
-                            <div><p class="text-sm text-gray-500">RevPAR</p><p class="text-2xl font-bold text-gray-800">¥745</p></div>
-                            <div class="text-right"><p class="text-red-500 text-sm font-medium flex items-center"><i class="fas fa-arrow-down mr-1"></i> 2.1%</p><p class="text-xs text-gray-400">较上月</p></div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm text-gray-600 flex items-center"><i class="fas fa-handshake text-purple-500 mr-2"></i>会议/宴会</span>
+                                <span class="text-sm font-semibold text-gray-800" id="pct-meeting">0%</span>
+                            </div>
+                            <div class="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full transition-all duration-700" id="bar-meeting" style="width: 0%"></div>
+                            </div>
                         </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm text-gray-600 flex items-center"><i class="fas fa-concierge-bell text-green-500 mr-2"></i>其他服务</span>
+                                <span class="text-sm font-semibold text-gray-800" id="pct-other">0%</span>
+                            </div>
+                            <div class="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-green-400 to-green-600 rounded-full transition-all duration-700" id="bar-other" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 财务流水明细 -->
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-gray-800">财务流水明细</h3>
+                        <span class="text-xs text-gray-400">来自 ledger 数据表</span>
+                    </div>
+                    <div class="overflow-y-auto max-h-80 scrollbar-hide" id="ledger-list">
+                        <p class="text-center text-gray-400 py-8">加载中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 月度对比 -->
+            <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">本月收入对比</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 bg-white/60 rounded-xl">
+                        <p class="text-sm text-gray-500">本月客房收入</p>
+                        <p class="text-2xl font-bold text-blue-600">¥<span id="month-room">0</span></p>
+                        <p class="text-xs text-gray-400 mt-1">自动同步预订系统</p>
+                    </div>
+                    <div class="p-4 bg-white/60 rounded-xl">
+                        <p class="text-sm text-gray-500">本月其他收入</p>
+                        <p class="text-2xl font-bold text-secondary">¥<span id="month-other">0</span></p>
+                        <p class="text-xs text-gray-400 mt-1">来自 ledger 表</p>
+                    </div>
+                    <div class="p-4 bg-white/60 rounded-xl">
+                        <p class="text-sm text-gray-500">本月总收入</p>
+                        <p class="text-2xl font-bold text-green-600">¥<span id="month-total">0</span></p>
+                        <p class="text-xs text-gray-400 mt-1">客房 + 其他</p>
                     </div>
                 </div>
             </div>
         </div>
+
 
         <!-- 员工管理页面 -->
         <div id="page-staff" class="page-transition hidden">

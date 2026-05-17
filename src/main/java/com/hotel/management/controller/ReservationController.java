@@ -60,6 +60,13 @@ public class ReservationController {
         return ResponseEntity.ok(ApiResponse.success("预订已取消", reservationService.cancel(id)));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<Reservation>> updateReservation(
+            @PathVariable Long id,
+            @Valid @RequestBody ReservationRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("预订更新成功", reservationService.update(id, request)));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteReservation(@PathVariable Long id) {
         reservationService.delete(id);
