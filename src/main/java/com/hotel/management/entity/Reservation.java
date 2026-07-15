@@ -1,7 +1,9 @@
 package com.hotel.management.entity;
 
 import com.hotel.management.entity.Room;
+import com.hotel.management.enums.BookingChannel;
 import com.hotel.management.enums.ReservationStatus;
+import com.hotel.management.enums.SourceType;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -50,6 +52,14 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ReservationStatus status = ReservationStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private BookingChannel channel = BookingChannel.OFFLINE;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source_type", length = 20)
+    private SourceType sourceType = SourceType.WALK_IN;
 
     @Column(columnDefinition = "TEXT")
     private String remark;

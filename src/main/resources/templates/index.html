@@ -6,6 +6,7 @@
     <title>LuxeStay 酒店管理系统</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -110,6 +111,10 @@
             <i class="fas fa-bed w-5 text-center group-hover:text-secondary transition-colors"></i>
             <span>客房管理</span>
         </a>
+        <a href="#" onclick="showPage('operations')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-white/10 group" data-page="operations">
+            <i class="fas fa-tasks w-5 text-center group-hover:text-secondary transition-colors"></i>
+            <span>房间运营</span>
+        </a>
         <a href="#" onclick="showPage('reservations')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-white/10 group" data-page="reservations">
             <i class="fas fa-calendar-check w-5 text-center group-hover:text-secondary transition-colors"></i>
             <span>预订管理</span>
@@ -119,13 +124,30 @@
             <i class="fas fa-users w-5 text-center group-hover:text-secondary transition-colors"></i>
             <span>客户管理</span>
         </a>
+        <a href="#" onclick="showPage('customer-analytics')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-white/10 group" data-page="customer-analytics">
+            <i class="fas fa-chart-simple w-5 text-center group-hover:text-secondary transition-colors"></i>
+            <span>客户分析</span>
+        </a>
         <a href="#" onclick="showPage('finance')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-white/10 group" data-page="finance">
             <i class="fas fa-chart-line w-5 text-center group-hover:text-secondary transition-colors"></i>
             <span>财务统计</span>
         </a>
+        <a href="#" onclick="showPage('revenue')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-white/10 group" data-page="revenue">
+            <i class="fas fa-chart-pie w-5 text-center group-hover:text-secondary transition-colors"></i>
+            <span>营收分析</span>
+        </a>
         <a href="#" onclick="showPage('staff')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-white/10 group" data-page="staff">
             <i class="fas fa-user-tie w-5 text-center group-hover:text-secondary transition-colors"></i>
             <span>员工管理</span>
+        </a>
+        <a href="#" onclick="showPage('reviews')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-white/10 group" data-page="reviews">
+            <i class="fas fa-star-half-alt w-5 text-center group-hover:text-secondary transition-colors"></i>
+            <span>服务质量</span>
+        </a>
+        <a href="#" onclick="showPage('ai')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-white/10 group" data-page="ai">
+            <i class="fas fa-robot w-5 text-center group-hover:text-secondary transition-colors"></i>
+            <span>AI 助手</span>
+            <span class="ml-auto bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-xs px-2 py-0.5 rounded-full">NEW</span>
         </a>
     </nav>
 
@@ -180,148 +202,119 @@
         <div id="page-dashboard" class="page-transition">
             <div class="flex justify-between items-center mb-8">
                 <div>
-                    <h2 class="text-3xl font-bold text-gray-800">仪表盘</h2>
+                    <h2 class="text-3xl font-bold text-gray-800">经营驾驶舱</h2>
                     <p class="text-gray-500 mt-1">欢迎回来，今日酒店运营概览</p>
                 </div>
-                <button onclick="loadDashboardData()" class="btn-gradient text-white px-6 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2 shadow-lg">
-                    <i class="fas fa-sync-alt" id="refresh-icon"></i>
-                    <span>刷新数据</span>
-                </button>
-            </div>
-
-            <!-- 统计卡片 -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <div class="stat-card rounded-2xl p-6 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay: 0.1s">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-gray-500 text-sm font-medium mb-1">今日入住率</p>
-                            <h3 class="text-3xl font-bold text-gray-800" id="stat-occupancy">0%</h3>
-                            <p class="text-green-500 text-xs mt-2 flex items-center"><i class="fas fa-arrow-up mr-1"></i> 实时数据</p>
-                        </div>
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center"><i class="fas fa-bed text-blue-600 text-xl"></i></div>
-                    </div>
-                    <div class="mt-4 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full transition-all duration-1000" id="bar-occupancy" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <div class="stat-card rounded-2xl p-6 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay: 0.2s">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-gray-500 text-sm font-medium mb-1">今日营收</p>
-                            <h3 class="text-3xl font-bold text-gray-800"><span id="stat-revenue">0</span></h3>
-                            <p class="text-green-500 text-xs mt-2 flex items-center"><i class="fas fa-arrow-up mr-1"></i> 实时统计</p>
-                        </div>
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center"><i class="fas fa-yen-sign text-amber-600 text-xl"></i></div>
-                    </div>
-                    <div class="mt-4 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-amber-400 to-secondary rounded-full transition-all duration-1000" style="width: 72%"></div>
-                    </div>
-                </div>
-
-                <div class="stat-card rounded-2xl p-6 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay: 0.3s">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-gray-500 text-sm font-medium mb-1">今日预订</p>
-                            <h3 class="text-3xl font-bold text-gray-800" id="stat-reservations">0</h3>
-                            <p class="text-blue-500 text-xs mt-2 flex items-center"><i class="fas fa-info-circle mr-1"></i> 新增订单</p>
-                        </div>
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center"><i class="fas fa-calendar-plus text-purple-600 text-xl"></i></div>
-                    </div>
-                    <div class="mt-4 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full transition-all duration-1000" style="width: 65%"></div>
-                    </div>
-                </div>
-
-                <div class="stat-card rounded-2xl p-6 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay: 0.4s">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-gray-500 text-sm font-medium mb-1">客户总数</p>
-                            <h3 class="text-3xl font-bold text-gray-800" id="stat-guests">0</h3>
-                            <p class="text-green-500 text-xs mt-2 flex items-center"><i class="fas fa-arrow-up mr-1"></i> 累计注册</p>
-                        </div>
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center"><i class="fas fa-users text-green-600 text-xl"></i></div>
-                    </div>
-                    <div class="mt-4 flex space-x-1">
-                        <i class="fas fa-star text-yellow-400 text-xs"></i>
-                        <i class="fas fa-star text-yellow-400 text-xs"></i>
-                        <i class="fas fa-star text-yellow-400 text-xs"></i>
-                        <i class="fas fa-star text-yellow-400 text-xs"></i>
-                        <i class="fas fa-star-half-alt text-yellow-400 text-xs"></i>
-                    </div>
+                <div class="flex items-center space-x-3">
+                    <select id="dashboard-period" onchange="changeDashboardPeriod(this.value)" class="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-secondary shadow-sm">
+                        <option value="7">近 7 天</option>
+                        <option value="14">近 14 天</option>
+                        <option value="30">近 30 天</option>
+                    </select>
+                    <button onclick="loadDashboardData()" class="btn-gradient text-white px-6 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2 shadow-lg">
+                        <i class="fas fa-sync-alt" id="refresh-icon"></i>
+                        <span>刷新数据</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- 图表和房间状态 -->
+            <!-- 异常预警横幅 -->
+            <div id="dashboard-alerts" class="hidden mb-6"></div>
+
+            <!-- 统计卡片（6 卡） -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+                <div class="stat-card rounded-2xl p-5 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay:0.05s">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center"><i class="fas fa-bed text-blue-600"></i></div>
+                    </div>
+                    <p class="text-gray-500 text-xs font-medium mb-1">入住率</p>
+                    <h3 class="text-2xl font-bold text-gray-800" id="stat-occupancy">0%</h3>
+                    <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full transition-all duration-1000" id="bar-occupancy" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-2xl p-5 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay:0.1s">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center"><i class="fas fa-yen-sign text-amber-600"></i></div>
+                    </div>
+                    <p class="text-gray-500 text-xs font-medium mb-1">今日营收</p>
+                    <h3 class="text-2xl font-bold text-gray-800"><span id="stat-revenue">0</span></h3>
+                    <p class="text-xs mt-2" id="stat-revenue-trend"></p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay:0.15s">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-200 flex items-center justify-center"><i class="fas fa-chart-bar text-emerald-600"></i></div>
+                    </div>
+                    <p class="text-gray-500 text-xs font-medium mb-1">ADR</p>
+                    <h3 class="text-2xl font-bold text-gray-800" id="stat-adr">0</h3>
+                    <p class="text-gray-400 text-xs mt-2">平均每日房价</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay:0.2s">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-100 to-teal-200 flex items-center justify-center"><i class="fas fa-coins text-teal-600"></i></div>
+                    </div>
+                    <p class="text-gray-500 text-xs font-medium mb-1">RevPAR</p>
+                    <h3 class="text-2xl font-bold text-gray-800" id="stat-revpar">0</h3>
+                    <p class="text-gray-400 text-xs mt-2">单房收益</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay:0.25s">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center"><i class="fas fa-calendar-plus text-purple-600"></i></div>
+                    </div>
+                    <p class="text-gray-500 text-xs font-medium mb-1">今日预订</p>
+                    <h3 class="text-2xl font-bold text-gray-800" id="stat-reservations">0</h3>
+                    <p class="text-blue-500 text-xs mt-2"><span id="stat-checked-in">0</span> 人今日到店</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 card-hover border border-white/50 shadow-lg animate-slide-up" style="animation-delay:0.3s">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center"><i class="fas fa-users text-green-600"></i></div>
+                    </div>
+                    <p class="text-gray-500 text-xs font-medium mb-1">客户总数</p>
+                    <h3 class="text-2xl font-bold text-gray-800" id="stat-guests">0</h3>
+                    <p class="text-gray-400 text-xs mt-2"><span id="stat-total-rooms">0</span> 间客房</p>
+                </div>
+            </div>
+
+            <!-- 月度目标进度 -->
+            <div id="target-progress-section" class="hidden mb-8">
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-bullseye text-secondary mr-2"></i>本月目标进度</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="target-progress-container"></div>
+                </div>
+            </div>
+
+            <!-- 营收趋势 + 入住率趋势 -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
                 <div class="lg:col-span-2 glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
-                    <div class="flex justify-between items-center mb-6">
-                        <h3 class="text-lg font-bold text-gray-800">营收趋势</h3>
-                        <select class="bg-white/80 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-secondary">
-                            <option>本周</option><option>本月</option><option>本年</option>
-                        </select>
-                    </div>
-                    <div class="h-64 flex items-end justify-between space-x-2 px-2">
-                        <div class="flex-1 flex flex-col items-center space-y-2">
-                            <div class="w-full bg-gradient-to-t from-blue-200 to-blue-400 rounded-t-lg chart-bar relative group cursor-pointer" style="height: 60%"><div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">¥42k</div></div>
-                            <span class="text-xs text-gray-500">周一</span>
-                        </div>
-                        <div class="flex-1 flex flex-col items-center space-y-2">
-                            <div class="w-full bg-gradient-to-t from-blue-200 to-blue-400 rounded-t-lg chart-bar relative group cursor-pointer" style="height: 75%"><div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">¥51k</div></div>
-                            <span class="text-xs text-gray-500">周二</span>
-                        </div>
-                        <div class="flex-1 flex flex-col items-center space-y-2">
-                            <div class="w-full bg-gradient-to-t from-blue-200 to-blue-400 rounded-t-lg chart-bar relative group cursor-pointer" style="height: 45%"><div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">¥31k</div></div>
-                            <span class="text-xs text-gray-500">周三</span>
-                        </div>
-                        <div class="flex-1 flex flex-col items-center space-y-2">
-                            <div class="w-full bg-gradient-to-t from-blue-200 to-blue-400 rounded-t-lg chart-bar relative group cursor-pointer" style="height: 85%"><div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">¥58k</div></div>
-                            <span class="text-xs text-gray-500">周四</span>
-                        </div>
-                        <div class="flex-1 flex flex-col items-center space-y-2">
-                            <div class="w-full bg-gradient-to-t from-secondary to-amber-500 rounded-t-lg chart-bar relative group cursor-pointer" style="height: 95%"><div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">¥65k</div></div>
-                            <span class="text-xs text-gray-500 font-semibold text-secondary">周五</span>
-                        </div>
-                        <div class="flex-1 flex flex-col items-center space-y-2">
-                            <div class="w-full bg-gradient-to-t from-blue-200 to-blue-400 rounded-t-lg chart-bar relative group cursor-pointer" style="height: 80%"><div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">¥55k</div></div>
-                            <span class="text-xs text-gray-500">周六</span>
-                        </div>
-                        <div class="flex-1 flex flex-col items-center space-y-2">
-                            <div class="w-full bg-gradient-to-t from-blue-200 to-blue-400 rounded-t-lg chart-bar relative group cursor-pointer" style="height: 70%"><div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">¥48k</div></div>
-                            <span class="text-xs text-gray-500">周日</span>
-                        </div>
-                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">营收 & 入住率趋势</h3>
+                    <div id="chart-revenue-trend" style="height: 320px;"></div>
                 </div>
-
                 <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
-                    <h3 class="text-lg font-bold text-gray-800 mb-6">房间状态</h3>
-                    <div class="relative w-48 h-48 mx-auto mb-6">
-                        <svg class="w-full h-full progress-ring" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="12"/>
-                            <circle cx="50" cy="50" r="40" fill="none" stroke="#10b981" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="62.8" stroke-linecap="round" class="progress-ring-circle"/>
-                            <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="188.4" stroke-linecap="round" class="progress-ring-circle" style="transform: rotate(144deg); transform-origin: center;"/>
-                            <circle cx="50" cy="50" r="40" fill="none" stroke="#ef4444" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="226.08" stroke-linecap="round" class="progress-ring-circle" style="transform: rotate(216deg); transform-origin: center;"/>
-                        </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center">
-                            <span class="text-3xl font-bold text-gray-800" id="stat-total-rooms">0</span>
-                            <span class="text-xs text-gray-500">总房间</span>
-                        </div>
-                    </div>
-                    <div class="space-y-3" id="room-status-legend">
-                        <!-- 动态生成 -->
-                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">房间状态</h3>
+                    <div id="chart-room-status" style="height: 260px;"></div>
+                    <div class="space-y-2 mt-4" id="room-status-legend"></div>
                 </div>
             </div>
 
-            <!-- 最近活动 -->
+            <!-- 渠道分布 + 房型排行 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">渠道分布</h3>
+                    <div id="chart-channel" style="height: 320px;"></div>
+                </div>
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">房型收益排行</h3>
+                    <div id="chart-room-type" style="height: 320px;"></div>
+                </div>
+            </div>
+
+            <!-- 最近预订 -->
             <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="text-lg font-bold text-gray-800">最近预订</h3>
                     <button onclick="showPage('reservations')" class="text-secondary text-sm font-medium hover:underline">查看全部</button>
                 </div>
-                <div class="space-y-4" id="recent-reservations">
-                    <!-- 动态生成 -->
-                </div>
+                <div class="space-y-4" id="recent-reservations"></div>
             </div>
         </div>
 
@@ -346,9 +339,141 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="rooms-grid"></div>
         </div>
 
+        <!-- 房间运营页面 -->
+        <div id="page-operations" class="page-transition hidden">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">房间运营</h2>
+                    <p class="text-gray-500 mt-1">今日清洁任务、入住退房一览</p>
+                </div>
+                <button onclick="openModal('add-cleaning-task')" class="btn-gradient text-white px-6 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2 shadow-lg">
+                    <i class="fas fa-plus"></i><span>新建清洁任务</span>
+                </button>
+            </div>
+
+            <!-- 今日概览统计卡片 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="ops-stat-cards">
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium uppercase">待清洁</p>
+                            <p class="text-2xl font-bold text-orange-600 mt-1" id="ops-pending-count">-</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-orange-100 flex items-center justify-center">
+                            <i class="fas fa-clock text-orange-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium uppercase">清洁中</p>
+                            <p class="text-2xl font-bold text-blue-600 mt-1" id="ops-inprogress-count">-</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-broom text-blue-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium uppercase">今日入住</p>
+                            <p class="text-2xl font-bold text-green-600 mt-1" id="ops-checkin-count">-</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-green-100 flex items-center justify-center">
+                            <i class="fas fa-sign-in-alt text-green-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium uppercase">今日退房</p>
+                            <p class="text-2xl font-bold text-purple-600 mt-1" id="ops-checkout-count">-</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-purple-100 flex items-center justify-center">
+                            <i class="fas fa-sign-out-alt text-purple-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 清洁任务看板 + 完成率图表 -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+                <div class="lg:col-span-3">
+                    <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                        <div class="flex justify-between items-center mb-5">
+                            <h3 class="text-lg font-bold text-gray-800">清洁任务看板</h3>
+                            <div class="flex items-center space-x-2 text-sm text-gray-500">
+                                <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-red-400 mr-1"></span>紧急</span>
+                                <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-orange-400 mr-1"></span>高</span>
+                                <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-blue-400 mr-1"></span>普通</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="cleaning-kanban">
+                            <div>
+                                <div class="flex items-center space-x-2 mb-3">
+                                    <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
+                                    <h4 class="font-semibold text-gray-700 text-sm">待处理</h4>
+                                    <span class="text-xs text-gray-400" id="kanban-pending-count"></span>
+                                </div>
+                                <div class="space-y-3 min-h-[200px]" id="kanban-pending"></div>
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2 mb-3">
+                                    <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+                                    <h4 class="font-semibold text-gray-700 text-sm">进行中</h4>
+                                    <span class="text-xs text-gray-400" id="kanban-inprogress-count"></span>
+                                </div>
+                                <div class="space-y-3 min-h-[200px]" id="kanban-inprogress"></div>
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2 mb-3">
+                                    <span class="w-3 h-3 rounded-full bg-green-400"></span>
+                                    <h4 class="font-semibold text-gray-700 text-sm">已完成</h4>
+                                    <span class="text-xs text-gray-400" id="kanban-completed-count"></span>
+                                </div>
+                                <div class="space-y-3 min-h-[200px]" id="kanban-completed"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">今日完成率</h3>
+                        <div id="chart-cleaning-rate" style="height: 200px;"></div>
+                        <div class="text-center mt-3">
+                            <p class="text-3xl font-bold text-primary" id="cleaning-rate-text">-</p>
+                            <p class="text-xs text-gray-500 mt-1">已完成 / 总计</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 今日入住/退房时间线 -->
+            <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                <h3 class="text-lg font-bold text-gray-800 mb-5">今日入住 / 退房</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-sm font-semibold text-green-700 mb-3 flex items-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i>入住 (<span id="timeline-checkin-count">0</span>)
+                        </h4>
+                        <div class="space-y-2 max-h-[300px] overflow-y-auto scrollbar-hide" id="timeline-checkins"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-semibold text-purple-700 mb-3 flex items-center">
+                            <i class="fas fa-sign-out-alt mr-2"></i>退房 (<span id="timeline-checkout-count">0</span>)
+                        </h4>
+                        <div class="space-y-2 max-h-[300px] overflow-y-auto scrollbar-hide" id="timeline-checkouts"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- 预订管理页面 -->
         <div id="page-reservations" class="page-transition hidden">
-            <div class="flex justify-between items-center mb-8">
+            <div class="flex justify-between items-center mb-6">
                 <div>
                     <h2 class="text-3xl font-bold text-gray-800">预订管理</h2>
                     <p class="text-gray-500 mt-1">查看和处理所有预订订单</p>
@@ -357,6 +482,23 @@
                     <i class="fas fa-plus"></i><span>新建预订</span>
                 </button>
             </div>
+            <!-- 筛选栏：状态标签 + 搜索框 -->
+            <div class="flex flex-wrap items-center justify-between mb-4 gap-3">
+                <div class="flex flex-wrap gap-2" id="reservation-status-tabs">
+                    <button onclick="filterReservationsByStatus(null)" data-status="" class="reservation-tab active px-4 py-2 rounded-xl text-sm font-medium transition-all bg-primary text-white shadow">全部</button>
+                    <button onclick="filterReservationsByStatus('PENDING')" data-status="PENDING" class="reservation-tab px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">待确认</button>
+                    <button onclick="filterReservationsByStatus('CONFIRMED')" data-status="CONFIRMED" class="reservation-tab px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">已确认</button>
+                    <button onclick="filterReservationsByStatus('CHECKED_IN')" data-status="CHECKED_IN" class="reservation-tab px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">已入住</button>
+                    <button onclick="filterReservationsByStatus('CHECKED_OUT')" data-status="CHECKED_OUT" class="reservation-tab px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">已退房</button>
+                    <button onclick="filterReservationsByStatus('CANCELLED')" data-status="CANCELLED" class="reservation-tab px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">已取消</button>
+                </div>
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="reservation-search-input" placeholder="搜索预订号 / 客户 / 房间号"
+                        oninput="debounceReservationSearch()" class="pl-9 pr-4 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-secondary w-64">
+                </div>
+            </div>
+            <!-- 表格 -->
             <div class="glass-effect rounded-2xl shadow-lg border border-white/50 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full">
@@ -375,6 +517,11 @@
                         <tbody class="divide-y divide-gray-100" id="reservations-table"></tbody>
                     </table>
                 </div>
+                <!-- 分页控件 -->
+                <div id="reservation-pagination" class="flex items-center justify-between px-6 py-4 bg-gray-50/60 border-t border-gray-100">
+                    <div class="text-sm text-gray-500" id="reservation-page-info">加载中...</div>
+                    <div class="flex items-center space-x-1" id="reservation-page-buttons"></div>
+                </div>
             </div>
         </div>
 
@@ -390,6 +537,66 @@
                 </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="guests-grid"></div>
+        </div>
+
+        <!-- 客户分析页面 -->
+        <div id="page-customer-analytics" class="page-transition hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">客户分析</h2>
+                <p class="text-gray-500 mt-1">会员分布、客源分析、消费排行</p>
+            </div>
+
+            <!-- 会员等级分布 + 统计表 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">会员等级分布</h3>
+                    <div id="chart-member-levels" style="height: 300px;"></div>
+                </div>
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">等级统计明细</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead><tr class="border-b border-gray-200">
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">等级</th>
+                                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500">人数</th>
+                                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500">平均消费</th>
+                                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500">平均入住</th>
+                            </tr></thead>
+                            <tbody id="member-levels-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 客源地域 + 出行目的 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">客源地域分析</h3>
+                    <div id="chart-source-regions" style="height: 320px;"></div>
+                </div>
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">出行目的分析</h3>
+                    <div id="chart-travel-purposes" style="height: 320px;"></div>
+                </div>
+            </div>
+
+            <!-- 消费排行榜 -->
+            <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">消费排行 TOP 20</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500">#</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500">客户</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500">等级</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">总消费</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">入住次数</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500">电话</th>
+                        </tr></thead>
+                        <tbody id="top-spenders-table"></tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
         <!-- 财务统计页面 -->
@@ -412,6 +619,21 @@
                     </button>
                 </div>
             </div>
+
+            <!-- 收支标签页切换 -->
+            <div class="flex space-x-2 mb-6">
+                <button id="tab-btn-income" onclick="switchFinanceTab('income')"
+                        class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary text-white shadow-md transition-all">
+                    <i class="fas fa-arrow-trend-up mr-1"></i>收入总览
+                </button>
+                <button id="tab-btn-expense" onclick="switchFinanceTab('expense')"
+                        class="px-5 py-2 rounded-xl text-sm font-semibold bg-white text-gray-600 border border-gray-200 hover:border-primary transition-all">
+                    <i class="fas fa-arrow-trend-down mr-1"></i>支出分析
+                </button>
+            </div>
+
+            <!-- ====== 收入总览 Tab ====== -->
+            <div id="finance-tab-income">
 
             <!-- 收入概览卡片 -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -533,8 +755,122 @@
                     </div>
                 </div>
             </div>
+            </div><!-- /finance-tab-income -->
+
+            <!-- ====== 支出分析 Tab ====== -->
+            <div id="finance-tab-expense" class="hidden">
+
+                <!-- 支出概览卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                    <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                        <p class="text-xs text-gray-500 font-medium uppercase">本月总支出</p>
+                        <p class="text-2xl font-bold text-red-600 mt-1">¥<span id="exp-total">0</span></p>
+                    </div>
+                    <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                        <p class="text-xs text-gray-500 font-medium uppercase">本月净利润</p>
+                        <p class="text-2xl font-bold text-primary mt-1">¥<span id="exp-profit">0</span></p>
+                    </div>
+                    <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                        <p class="text-xs text-gray-500 font-medium uppercase">能耗总费用</p>
+                        <p class="text-2xl font-bold text-amber-600 mt-1">¥<span id="exp-energy">0</span></p>
+                    </div>
+                    <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                        <p class="text-xs text-gray-500 font-medium uppercase">利润率</p>
+                        <p class="text-2xl font-bold text-green-600 mt-1"><span id="exp-margin">0</span>%</p>
+                    </div>
+                </div>
+
+                <!-- 收支对比 + 支出分类 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">月度收支对比</h3>
+                        <div id="chart-income-vs-expense" style="height: 320px;"></div>
+                    </div>
+                    <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">支出分类构成</h3>
+                        <div id="chart-expense-category" style="height: 320px;"></div>
+                    </div>
+                </div>
+
+                <!-- 能耗趋势 + 房间能耗排行 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">能耗月度趋势</h3>
+                        <div id="chart-energy-trend" style="height: 320px;"></div>
+                    </div>
+                    <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">房间能耗费用排行</h3>
+                        <div class="overflow-y-auto max-h-80 scrollbar-hide" id="energy-ranking-list">
+                            <p class="text-center text-gray-400 py-8">加载中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div><!-- /finance-tab-expense -->
         </div>
 
+        <!-- 营收分析页面 -->
+        <div id="page-revenue" class="page-transition hidden">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">营收分析</h2>
+                    <p class="text-gray-500 mt-1">渠道对比、佣金核算、房型价格日历</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <select id="revenue-period" onchange="changeRevenuePeriod()" class="px-4 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-secondary bg-white">
+                        <option value="7">近 7 天</option>
+                        <option value="14">近 14 天</option>
+                        <option value="30" selected>近 30 天</option>
+                        <option value="90">近 90 天</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 概览指标卡片 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <p class="text-xs text-gray-500 font-medium uppercase">总营收</p>
+                    <p class="text-2xl font-bold text-primary mt-1" id="rev-total">-</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <p class="text-xs text-gray-500 font-medium uppercase">客房收入</p>
+                    <p class="text-2xl font-bold text-blue-600 mt-1" id="rev-room">-</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <p class="text-xs text-gray-500 font-medium uppercase">其他收入</p>
+                    <p class="text-2xl font-bold text-amber-600 mt-1" id="rev-other">-</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <p class="text-xs text-gray-500 font-medium uppercase">平均佣金率</p>
+                    <p class="text-2xl font-bold text-red-600 mt-1" id="rev-commission">-</p>
+                </div>
+            </div>
+
+            <!-- 渠道营收对比 (堆叠柱状图) -->
+            <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">渠道营收趋势</h3>
+                <div id="chart-channel-revenue" style="height: 360px;"></div>
+            </div>
+
+            <!-- 渠道表现排行表 -->
+            <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">渠道表现排行</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500">渠道</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">订单数</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">间夜数</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">营收</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">均价/夜</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">取消率</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">佣金率</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">净收入</th>
+                        </tr></thead>
+                        <tbody id="channel-ranking-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
 
         <!-- 员工管理页面 -->
         <div id="page-staff" class="page-transition hidden">
@@ -564,6 +900,158 @@
                     </table>
                 </div>
             </div>
+        </div>
+
+        <!-- 服务质量页面 -->
+        <div id="page-reviews" class="page-transition hidden">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">服务质量</h2>
+                    <p class="text-gray-500 mt-1">评价管理、评分趋势、差评预警</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <select id="review-period" onchange="changeReviewPeriod()" class="px-4 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-secondary bg-white">
+                        <option value="7">近 7 天</option>
+                        <option value="30" selected>近 30 天</option>
+                        <option value="90">近 90 天</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 指标卡片 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <p class="text-xs text-gray-500 font-medium uppercase">平均评分</p>
+                    <div class="flex items-center mt-1">
+                        <i class="fas fa-star text-yellow-400 mr-2"></i>
+                        <p class="text-2xl font-bold text-gray-800" id="review-avg-rating">-</p>
+                    </div>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <p class="text-xs text-gray-500 font-medium uppercase">好评率</p>
+                    <p class="text-2xl font-bold text-green-600 mt-1" id="review-positive-rate">-</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <p class="text-xs text-gray-500 font-medium uppercase">差评未解决</p>
+                    <p class="text-2xl font-bold text-red-600 mt-1" id="review-negative-unresolved">-</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 shadow-md border border-white/60">
+                    <p class="text-xs text-gray-500 font-medium uppercase">待处理</p>
+                    <p class="text-2xl font-bold text-orange-600 mt-1" id="review-pending">-</p>
+                </div>
+            </div>
+
+            <!-- 评分趋势 + 分类分布 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="lg:col-span-2 glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">评分趋势</h3>
+                    <div id="chart-rating-trend" style="height: 300px;"></div>
+                </div>
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">评价分类分布</h3>
+                    <div id="chart-review-categories" style="height: 300px;"></div>
+                </div>
+            </div>
+
+            <!-- 评价列表 -->
+            <div class="glass-effect rounded-2xl p-6 shadow-lg border border-white/50">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">评价列表</h3>
+                    <div class="flex space-x-2">
+                        <select id="review-filter-type" onchange="loadReviewList()" class="px-3 py-1.5 rounded-lg border border-gray-200 text-sm">
+                            <option value="">全部类型</option>
+                            <option value="POSITIVE">好评</option>
+                            <option value="NEGATIVE">差评</option>
+                            <option value="NEUTRAL">中评</option>
+                        </select>
+                        <select id="review-filter-resolved" onchange="loadReviewList()" class="px-3 py-1.5 rounded-lg border border-gray-200 text-sm">
+                            <option value="">全部状态</option>
+                            <option value="false">未解决</option>
+                            <option value="true">已解决</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-3 max-h-[500px] overflow-y-auto scrollbar-hide" id="review-list"></div>
+                <div id="review-pagination" class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                    <div class="text-sm text-gray-500" id="review-page-info"></div>
+                    <div class="flex space-x-1" id="review-page-buttons"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 助手页面 -->
+        <div id="page-ai" class="page-transition hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">AI 智能助手</h2>
+                    <p class="text-gray-500 mt-1">数据分析、运营报告、异常检测与经营建议</p>
+                </div>
+            </div>
+
+            <!-- 快捷操作卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <button onclick="aiGenerateReport('week')" class="glass-effect rounded-2xl p-5 shadow-lg border border-white/50 text-left hover:shadow-xl transition-all group">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+                            <i class="fas fa-file-alt text-blue-600"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800 group-hover:text-primary">生成周报</h3>
+                    </div>
+                    <p class="text-sm text-gray-500">汇总近 7 天核心指标、渠道表现、房型分析和趋势判断</p>
+                </button>
+                <button onclick="aiDetectAnomalies()" class="glass-effect rounded-2xl p-5 shadow-lg border border-white/50 text-left hover:shadow-xl transition-all group">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-100 to-red-200 flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-red-600"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800 group-hover:text-primary">异常检测</h3>
+                    </div>
+                    <p class="text-sm text-gray-500">扫描入住率、营收、取消率、评价等指标，识别运营风险</p>
+                </button>
+                <button onclick="aiGetRecommendations()" class="glass-effect rounded-2xl p-5 shadow-lg border border-white/50 text-left hover:shadow-xl transition-all group">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+                            <i class="fas fa-lightbulb text-green-600"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800 group-hover:text-primary">经营建议</h3>
+                    </div>
+                    <p class="text-sm text-gray-500">基于数据分析，生成定价、渠道、促销和服务优化建议</p>
+                </button>
+            </div>
+
+            <!-- 预设问题标签 -->
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="text-sm text-gray-500 leading-8">试试问我：</span>
+                <button onclick="aiAskQuestion('本周营收和入住率怎么样')" class="px-3 py-1.5 bg-white/80 border border-gray-200 rounded-full text-sm text-gray-600 hover:border-secondary hover:text-secondary transition-all">本周营收和入住率</button>
+                <button onclick="aiAskQuestion('哪个渠道营收最高')" class="px-3 py-1.5 bg-white/80 border border-gray-200 rounded-full text-sm text-gray-600 hover:border-secondary hover:text-secondary transition-all">渠道营收排行</button>
+                <button onclick="aiAskQuestion('哪种房型最受欢迎')" class="px-3 py-1.5 bg-white/80 border border-gray-200 rounded-full text-sm text-gray-600 hover:border-secondary hover:text-secondary transition-all">热门房型</button>
+                <button onclick="aiAskQuestion('近两周对比')" class="px-3 py-1.5 bg-white/80 border border-gray-200 rounded-full text-sm text-gray-600 hover:border-secondary hover:text-secondary transition-all">近两周对比</button>
+                <button onclick="aiAskQuestion('近期评价如何')" class="px-3 py-1.5 bg-white/80 border border-gray-200 rounded-full text-sm text-gray-600 hover:border-secondary hover:text-secondary transition-all">评价概览</button>
+                <button onclick="aiAskQuestion('平均房价是多少')" class="px-3 py-1.5 bg-white/80 border border-gray-200 rounded-full text-sm text-gray-600 hover:border-secondary hover:text-secondary transition-all">ADR</button>
+            </div>
+
+            <!-- 聊天区域 -->
+            <div class="glass-effect rounded-2xl shadow-lg border border-white/50 overflow-hidden">
+                <div id="ai-chat-messages" class="p-6 space-y-4 max-h-[500px] overflow-y-auto scrollbar-hide">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white text-xs"></i>
+                        </div>
+                        <div class="bg-gray-50 rounded-2xl rounded-tl-none px-4 py-3 max-w-[80%]">
+                            <p class="text-sm text-gray-700">你好！我是 LuxeStay AI 助手。我可以帮你分析酒店运营数据、生成报告、检测异常和提供经营建议。试试上方的快捷操作，或直接输入你的问题。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-gray-100 p-4 flex items-center space-x-3">
+                    <input type="text" id="ai-chat-input" placeholder="输入你的问题，例如：本月营收多少？" class="flex-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-secondary transition-all" onkeydown="if(event.key==='Enter')aiSendChat()">
+                    <button onclick="aiSendChat()" class="btn-gradient text-white px-6 py-3 rounded-xl text-sm font-medium flex items-center space-x-2 shadow-lg flex-shrink-0">
+                        <i class="fas fa-paper-plane"></i><span>发送</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 报告/分析结果展示区域 -->
+            <div id="ai-result-section" class="hidden mt-6"></div>
         </div>
     </div>
 </main>

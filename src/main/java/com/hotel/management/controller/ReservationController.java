@@ -1,6 +1,7 @@
 package com.hotel.management.controller;
 
 import com.hotel.management.dto.ApiResponse;
+import com.hotel.management.dto.PageResult;
 import com.hotel.management.dto.ReservationRequest;
 import com.hotel.management.entity.Reservation;
 import com.hotel.management.enums.ReservationStatus;
@@ -20,6 +21,17 @@ public class ReservationController {
 
     private final ReservationService reservationService;
 
+    /** 分页查询预订列表（支持状态筛选 + 关键词搜索） */
+    @GetMapping("/page")
+    public ResponseEntity<ApiResponse<PageResult<Reservation>>> getReservationsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) ReservationStatus status,
+            @RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(ApiResponse.success(
+                reservationService.findPage(page, size, status, keyword)));
+    }
+
     @GetMapping
     public ResponseEntity<ApiResponse<List<Reservation>>> getAllReservations() {
         return ResponseEntity.ok(ApiResponse.success(reservationService.findAll()));
@@ -38,6 +50,19 @@ public class ReservationController {
     @GetMapping("/guest/{guestId}")
     public ResponseEntity<ApiResponse<List<Reservation>>> getReservationsByGuest(@PathVariable Long guestId) {
         return ResponseEntity.ok(ApiResponse.success(reservationService.findByGuestId(guestId)));
+    }
+
+    @GetMapping("/today")
+    public ResponseEntity<ApiResponse<java.util.Map<String, List<Reservation>>>> getTodayReservations() {
+        java.util.Map<String, List<Reservation>> data = new java.util.LinkedHashMap<>();
+        data.put("checkIns", reservationService.findTodayCheckIns());
+        data.put("checkOuts", reservationService.findTodayCheckOuts());
+        return ResponseEntity.ok(ApiResponse.success(data));
+    }
+
+    @GetMapping("/upcoming")
+    public ResponseEntity<ApiResponse<List<Reservation>>> getUpcomingReservations() {
+        return ResponseEntity.ok(ApiResponse.success(reservationService.findUpcoming()));
     }
 
     @PostMapping

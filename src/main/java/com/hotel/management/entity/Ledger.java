@@ -1,5 +1,6 @@
 package com.hotel.management.entity;
 
+import com.hotel.management.enums.LedgerType;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -39,6 +40,10 @@ public class Ledger {
 
     @Column(name = "created_by", length = 50)
     private String createdBy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ledger_type", nullable = false, length = 10)
+    private LedgerType ledgerType = LedgerType.INCOME;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

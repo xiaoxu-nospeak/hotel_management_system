@@ -1,6 +1,7 @@
 package com.hotel.management.entity;
 
 import com.hotel.management.enums.MemberLevel;
+import com.hotel.management.enums.TravelPurpose;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -43,6 +44,13 @@ public class Guest {
 
     @Column(name = "total_spent", precision = 12, scale = 2)
     private BigDecimal totalSpent = BigDecimal.ZERO;
+
+    @Column(name = "source_region", length = 50)
+    private String sourceRegion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "travel_purpose", length = 20)
+    private TravelPurpose travelPurpose = TravelPurpose.OTHER;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

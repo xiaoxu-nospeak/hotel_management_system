@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/guests")
@@ -48,6 +49,29 @@ public class GuestController {
     public ResponseEntity<ApiResponse<Void>> deleteGuest(@PathVariable Long id) {
         guestService.delete(id);
         return ResponseEntity.ok(ApiResponse.success("客户删除成功", null));
+    }
+
+    // === 客户分析端点 ===
+
+    @GetMapping("/analytics/levels")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getLevelStats() {
+        return ResponseEntity.ok(ApiResponse.success(guestService.getLevelStats()));
+    }
+
+    @GetMapping("/analytics/regions")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getRegionStats() {
+        return ResponseEntity.ok(ApiResponse.success(guestService.getRegionStats()));
+    }
+
+    @GetMapping("/analytics/purposes")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getPurposeStats() {
+        return ResponseEntity.ok(ApiResponse.success(guestService.getPurposeStats()));
+    }
+
+    @GetMapping("/analytics/top-spenders")
+    public ResponseEntity<ApiResponse<List<Guest>>> getTopSpenders(
+            @RequestParam(defaultValue = "20") int limit) {
+        return ResponseEntity.ok(ApiResponse.success(guestService.getTopSpenders(limit)));
     }
 }
 

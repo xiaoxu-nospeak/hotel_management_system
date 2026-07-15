@@ -26,4 +26,6 @@ public class LedgerRequest  {
     private String description;
 
     private String createdBy;
+
+    private String ledgerType = "INCOME";
 }

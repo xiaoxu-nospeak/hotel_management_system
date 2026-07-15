@@ -69,4 +69,27 @@ public class LedgerController {
         ledgerService.delete(id);
         return ResponseEntity.ok(ApiResponse.success("记录删除成功", null));
     }
+
+    // === Phase 5: 支出分析 ===
+
+    @GetMapping("/monthly-comparison")
+    public ResponseEntity<ApiResponse<List<Object[]>>> getMonthlyComparison(
+            @RequestParam LocalDate start,
+            @RequestParam LocalDate end) {
+        return ResponseEntity.ok(ApiResponse.success(ledgerService.getMonthlyComparison(start, end)));
+    }
+
+    @GetMapping("/expense/category")
+    public ResponseEntity<ApiResponse<List<Object[]>>> getExpenseByCategory(
+            @RequestParam LocalDate start,
+            @RequestParam LocalDate end) {
+        return ResponseEntity.ok(ApiResponse.success(ledgerService.getExpenseByCategory(start, end)));
+    }
+
+    @GetMapping("/expense/total")
+    public ResponseEntity<ApiResponse<BigDecimal>> getExpenseTotal(
+            @RequestParam LocalDate start,
+            @RequestParam LocalDate end) {
+        return ResponseEntity.ok(ApiResponse.success(ledgerService.getExpenseTotal(start, end)));
+    }
 }

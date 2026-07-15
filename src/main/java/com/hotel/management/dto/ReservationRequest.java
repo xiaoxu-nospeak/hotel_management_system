@@ -26,4 +26,8 @@ public class ReservationRequest {
     private BigDecimal amount;
 
     private String remark;
+
+    private String channel;
+
+    private String sourceType;
 }

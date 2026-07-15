@@ -2,6 +2,7 @@ package com.hotel.management.service;
 
 import com.hotel.management.dto.LedgerRequest;
 import com.hotel.management.entity.Ledger;
+import com.hotel.management.enums.LedgerType;
 import com.hotel.management.repository.LedgerRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +46,9 @@ public class LedgerService {
         ledger.setTransactionDate(request.getTransactionDate());
         ledger.setDescription(request.getDescription());
         ledger.setCreatedBy(request.getCreatedBy());
+        if (request.getLedgerType() != null && !request.getLedgerType().isBlank()) {
+            ledger.setLedgerType(LedgerType.valueOf(request.getLedgerType()));
+        }
         return ledgerRepository.save(ledger);
     }
 
@@ -56,6 +60,9 @@ public class LedgerService {
         ledger.setAmount(request.getAmount());
         ledger.setTransactionDate(request.getTransactionDate());
         ledger.setDescription(request.getDescription());
+        if (request.getLedgerType() != null && !request.getLedgerType().isBlank()) {
+            ledger.setLedgerType(LedgerType.valueOf(request.getLedgerType()));
+        }
         return ledgerRepository.save(ledger);
     }
 
@@ -72,5 +79,25 @@ public class LedgerService {
 
     public List<Object[]> getCategoryStats(LocalDate start, LocalDate end) {
         return ledgerRepository.sumByCategory(start, end);
+    }
+
+    public BigDecimal sumByDateRange(LocalDate start, LocalDate end) {
+        BigDecimal result = ledgerRepository.sumByDateRange(start, end);
+        return result != null ? result : BigDecimal.ZERO;
+    }
+
+    // === Phase 5: 支出分析 ===
+
+    public List<Object[]> getExpenseByCategory(LocalDate start, LocalDate end) {
+        return ledgerRepository.sumByCategoryAndType(LedgerType.EXPENSE, start, end);
+    }
+
+    public BigDecimal getExpenseTotal(LocalDate start, LocalDate end) {
+        BigDecimal result = ledgerRepository.sumByType(LedgerType.EXPENSE, start, end);
+        return result != null ? result : BigDecimal.ZERO;
+    }
+
+    public List<Object[]> getMonthlyComparison(LocalDate start, LocalDate end) {
+        return ledgerRepository.monthlySumByType(start, end);
     }
 }
